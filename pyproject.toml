@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-quality-contracts"
+version = "0.1.0"
+description = "Data contracts and quality gates: schema registry with backward/forward/full compatibility, freshness/volume/distribution checks, lineage impact analysis"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Om Durdi"}]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

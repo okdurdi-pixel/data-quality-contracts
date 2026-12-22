@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractline — data contracts and quality gates</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,'Segoe UI',sans-serif;background:#fafafa;color:#18181b;font-size:14px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+header{height:52px;background:#fff;border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:16px;padding:0 20px}
+.logo{width:28px;height:28px;border:1px solid #d4d4d8;border-radius:8px;display:grid;place-items:center;color:#b45309}
+header h1{font-size:15px;margin:0;font-weight:600}header .sub{color:#71717a;font-size:12px}
+header .spacer{flex:1}.tag{font-size:11px;border:1px solid #e4e4e7;border-radius:999px;padding:3px 10px;color:#52525b;background:#fff}
+.layout{display:grid;grid-template-columns:232px 1fr 320px;gap:0;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid #e4e4e7;background:#fff;padding:16px 12px}
+nav .h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;margin:8px 8px}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;color:#3f3f46;text-decoration:none;font-size:13px}
+nav a.on{background:#f4f4f5;color:#18181b;font-weight:500}nav svg{flex:none}
+main{padding:20px;min-width:0}
+aside{border-left:1px solid #e4e4e7;background:#fff;padding:20px}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;margin:0 0 4px;font-weight:600}.card p{color:#71717a;font-size:12px;margin:0 0 12px;line-height:1.5}
+aside h2{font-size:13px;margin:0 0 12px}
+button{background:#b45309;color:#fff;border:1px solid #b45309;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+button.ghost{background:#fff;color:#18181b;border-color:#d4d4d8;text-align:left;width:100%;margin-bottom:6px}
+button.ghost.on{border-color:#b45309;color:#b45309;font-weight:600}
+button:hover{opacity:.9}
+label{display:block;font-size:12px;color:#52525b;margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:#b45309}
+select{width:100%;padding:8px;border:1px solid #d4d4d8;border-radius:8px;font-family:inherit;font-size:13px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#71717a;font-weight:500;padding:6px 8px;border-bottom:1px solid #e4e4e7}
+td{padding:6px 8px;border-bottom:1px solid #f4f4f5;vertical-align:middle}
+tr.changed td{background:#fffbeb}tr.removed td{color:#a1a1aa;text-decoration:line-through}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:14px}
+.kpi .v{font-size:20px;font-weight:600}.kpi .l{font-size:11px;color:#71717a;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #e4e4e7;white-space:nowrap}
+.pill.ok{color:#15803d;border-color:#bbf7d0}.pill.bad{color:#b91c1c;border-color:#fecaca}
+.pill.warn{color:#b45309;border-color:#fde68a}.pill.info{color:#52525b}
+.verdict{border:1px solid #e4e4e7;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6}
+.verdict.ok{border-color:#bbf7d0}.verdict.bad{border-color:#fecaca}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+small{color:#a1a1aa}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}nav,aside{border:0}}
+</style></head>
+<body>
+<header><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v14H8z"/><path d="M8 3v18M4 7h4M4 12h4M4 17h4"/></svg></div>
+<div><h1>Contractline</h1></div><div class="sub">data contracts and quality gates</div>
+<div class="spacer"></div><span class="tag">interactive demo · synthetic schemas, labelled</span>
+<span class="tag mono">stdlib core</span></header>
+<div class="layout">
+<nav><div class="h">Workspace</div>
+<a href="#" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3h8l4 4v14H8z"/></svg>Schema diff</a>
+<a href="#lineage"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7 7l9 4M7 17l9-4"/></svg>Lineage impact</a>
+<a href="#quality"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Quality gate</a>
+<div class="h">Proposed change (v1 → v2)</div>
+<div id="scenarios"></div>
+<div class="h">About</div>
+<a href="../README.md">README</a><a href="../docs/ARCHITECTURE.md">Architecture</a><a href="../docs/DECISIONS.md">Decision records</a></nav>
+<main>
+<div class="kpis">
+ <div class="kpi"><div class="v" id="k-verdict">–</div><div class="l">Verdict (selected mode)</div></div>
+ <div class="kpi"><div class="v" id="k-backward">–</div><div class="l">Backward</div></div>
+ <div class="kpi"><div class="v" id="k-forward">–</div><div class="l">Forward</div></div>
+ <div class="kpi"><div class="v" id="k-impact">–</div><div class="l">Datasets impacted</div></div>
+</div>
+<div class="card"><h2>Schema diff — orders v1 → v2</h2>
+<p>Compatibility is computed live in JS from the same reader/writer resolution rules as
+<span class="mono">src/contractline/schema.py</span>. Pick a proposed change on the left and a
+mode on the right; the verdict, rule codes, and lineage impact update together.</p>
+<table><thead><tr><th>Field</th><th>v1</th><th>v2</th><th>Change</th></tr></thead>
+<tbody id="diff"></tbody></table>
+<div class="verdict" id="verdict" style="margin-top:12px"></div></div>
+
+<div class="card" id="lineage"><h2>Lineage impact</h2>
+<p>Downstream datasets that consume the changed field, propagated through column mappings.
+Changing <span class="mono">status</span> touches one dataset; changing <span class="mono">amount</span>
+reaches the finance dashboard through two renames.</p>
+<svg id="graph" width="100%" height="220" viewBox="0 0 680 220"></svg>
+<div id="impact-list" style="font-size:12px;color:#52525b;line-height:1.7"></div></div>
+
+<div class="card" id="quality"><h2>Quality gate</h2>
+<p>Freshness, volume, null-rate, and distribution checks against the contract thresholds
+(SLA 24h, volume ±50%, nulls ≤5%, mean shift ≤0.5 std). Drag the sliders to degrade the batch.</p>
+<table><thead><tr><th>Check</th><th>Observed</th><th>Threshold</th><th>Status</th></tr></thead>
+<tbody id="checks"></tbody></table>
+<div class="row" style="margin-top:12px"><span class="pill" id="gate-verdict">–</span></div></div>
+</main>
+<aside>
+<h2>Compatibility mode</h2>
+<select id="mode">
+ <option value="backward">BACKWARD — new reader, old data (consumers upgrade first)</option>
+ <option value="forward">FORWARD — old reader, new data (producers upgrade first)</option>
+ <option value="full">FULL — both directions</option>
+ <option value="none">NONE — report only, never block</option>
+</select>
+<p style="color:#71717a;font-size:12px;line-height:1.5">
+The registry enforces the subject's mode at registration time, so a breaking
+schema cannot be published by accident. Transitive mode checks every prior
+version, not just the latest.</p>
+<h2 style="margin-top:24px">Changed field (lineage)</h2>
+<select id="changed-field">
+ <option value="amount">orders.amount</option>
+ <option value="status">orders.status</option>
+ <option value="order_id">orders.order_id</option>
+ <option value="note">orders.note</option>
+</select>
+<h2 style="margin-top:24px">Batch degradation</h2>
+<label>Freshness: age of newest record (hours) <span class="mono" id="fresh-v"></span></label>
+<input type="range" id="fresh" min="0" max="96" value="2">
+<label>Volume change vs baseline (%) <span class="mono" id="vol-v"></span></label>
+<input type="range" id="vol" min="0" max="95" value="4">
+<label>Null rate on amount (%) <span class="mono" id="null-v"></span></label>
+<input type="range" id="nullrate" min="0" max="40" value="1">
+<label>Amount mean shift (stddevs) <span class="mono" id="shift-v"></span></label>
+<input type="range" id="shift" min="0" max="200" value="10">
+</aside>
+</div>
+<script>
+"use strict";
+// --- Schema model + compatibility (mirrors src/contractline/schema.py)
+const F=(name,type,extra={})=>({name,type,nullable:false,default:null,enumValues:[],aliases:[],...extra});
+const V1=[F("order_id","string"),F("amount","int"),
+  F("status","enum",{enumValues:["placed","shipped","cancelled"]}),
+  F("note","string",{nullable:true}),F("event_ts","timestamp")];
+const clone=fields=>fields.map(f=>({...f,enumValues:[...f.enumValues],aliases:[...f.aliases]}));
+const SCENARIOS={
+ "Add optional field (coupon, default)":v=>[...v,F("coupon","string",{default:""})],
+ "Add required field (region)":v=>[...v,F("region","string")],
+ "Widen amount int → long":v=>v.map(f=>f.name==="amount"?F("amount","long"):f),
+ "Remove amount":v=>v.filter(f=>f.name!=="amount"),
+ "Tighten note to required":v=>v.map(f=>f.name==="note"?F("note","string"):f),
+ "Enum: add 'refunded'":v=>v.map(f=>f.name==="status"?F("status","enum",{enumValues:[...f.enumValues,"refunded"]}):f),
+ "Enum: remove 'cancelled'":v=>v.map(f=>f.name==="status"?F("status","enum",{enumValues:["placed","shipped"]}):f),
+ "Rename amount → total_amount (alias)":v=>v.map(f=>f.name==="amount"?F("total_amount","int",{aliases:["amount"]}):f),
+};
+const RANK={int:1,long:2,float:3,double:4};
+const typeCanRead=(reader,writer)=>reader===writer||
+  (RANK[reader]&&RANK[writer]&&RANK[reader]>=RANK[writer])||
+  (writer==="date"&&reader==="timestamp");
+const hasDefault=f=>f.default!==null||f.nullable;
+function canRead(reader,writer,direction){
+  const issues=[];
+  for(const rf of reader){
+    const wf=writer.find(f=>f.name===rf.name)||writer.find(f=>rf.aliases.includes(f.name));
+    if(!wf){ if(!hasDefault(rf)) issues.push({rule:"MISSING_FIELD_NO_DEFAULT",field:rf.name,direction,
+      detail:`reader requires '${rf.name}' but writer does not provide it and no default is declared`}); continue; }
+    if(!typeCanRead(rf.type,wf.type)) issues.push({
+      rule:(RANK[rf.type]&&RANK[wf.type])?"TYPE_NARROWING":"INCOMPATIBLE_TYPE",
+      field:rf.name,direction,detail:`writer type ${wf.type} cannot be read as ${rf.type}`});
+    if(wf.nullable&&!rf.nullable) issues.push({rule:"NULLABILITY_TIGHTENED",field:rf.name,direction,
+      detail:"writer may produce null but reader requires a value"});
+    if(rf.type==="enum"&&wf.type==="enum"){
+      const missing=wf.enumValues.filter(v=>!rf.enumValues.includes(v));
+      if(missing.length) issues.push({rule:"ENUM_VALUE_REMOVED",field:rf.name,direction,
+        detail:`writer may produce enum values the reader does not know: ${missing.join(", ")}`});
+    }
+  } return issues;
+}
+function checkCompat(oldF,newF,mode){
+  const b=canRead(newF,oldF,"backward"), f=canRead(oldF,newF,"forward");
+  const backwardOk=!b.length, forwardOk=!f.length;
+  let compatible,issues;
+  if(mode==="backward"){compatible=backwardOk;issues=b;}
+  else if(mode==="forward"){compatible=forwardOk;issues=f;}
+  else if(mode==="full"){compatible=backwardOk&&forwardOk;issues=[...b,...f];}
+  else{compatible=true;issues=[...b,...f];}
+  return {compatible,backwardOk,forwardOk,issues};
+}
+const describe=f=>f.type+(f.type==="enum"?` (${f.enumValues.join("|")})`:"")+
+  (f.nullable?", nullable":"")+(f.default!==null?`, default ${JSON.stringify(f.default)}`:"");
+
+// --- Lineage (mirrors src/contractline/lineage.py)
+const NODES={orders:[70,110],order_items:[270,50],revenue_daily:[270,170],
+             finance_dashboard:[520,110],users:[270,110]};
+const EDGES=[
+ ["orders","order_items",{order_id:"order_id",amount:"line_total"}],
+ ["orders","revenue_daily",{amount:"revenue",status:"status"}],
+ ["order_items","revenue_daily",{line_total:"revenue"}],
+ ["revenue_daily","finance_dashboard",{revenue:"revenue"}],
+ ["users","finance_dashboard",null],
+];
+function downstreamImpact(source,changedField){
+  const impacts={}; const work=[[source,new Set([changedField]),0,[source]]];
+  while(work.length){ const [node,affected,depth,path]=work.shift();
+    for(const [up,down,map] of EDGES.filter(e=>e[0]===node)){
+      const crossed=map?new Set([...affected].filter(f=>f in map).map(f=>map[f]))
+                       :new Set(affected);
+      if(!crossed.size) continue;
+      const existing=impacts[down];
+      if(!existing){ impacts[down]={dataset:down,depth:depth+1,fields:crossed,path:[...path,down]};
+        work.push([down,crossed,depth+1,[...path,down]]); }
+      else{ const before=existing.fields.size;
+        crossed.forEach(f=>existing.fields.add(f));
+        if(existing.fields.size>before) work.push([down,existing.fields,existing.depth,existing.path]); }
+    } }
+  return Object.values(impacts).sort((a,b)=>a.depth-b.depth||a.dataset.localeCompare(b.dataset));
+}
+
+// --- UI
+const $=id=>document.getElementById(id);
+let scenario=Object.keys(SCENARIOS)[1]; // start on the breaking example
+$("scenarios").innerHTML=Object.keys(SCENARIOS).map(name=>
+  `<button class="ghost" data-s="${name}">${name}</button>`).join("");
+document.querySelectorAll("#scenarios button").forEach(btn=>
+  btn.onclick=()=>{scenario=btn.dataset.s;render();});
+function render(){
+  document.querySelectorAll("#scenarios button").forEach(btn=>
+    btn.classList.toggle("on",btn.dataset.s===scenario));
+  const v2=SCENARIOS[scenario](clone(V1)), mode=$("mode").value;
+  const report=checkCompat(V1,v2,mode);
+  $("k-verdict").textContent=report.compatible?"COMPATIBLE":"BREAKING";
+  $("k-backward").textContent=report.backwardOk?"ok":"breaking";
+  $("k-forward").textContent=report.forwardOk?"ok":"breaking";
+  // Diff table
+  const names=[...new Set([...V1.map(f=>f.name),...v2.map(f=>f.name)])];
+  $("diff").innerHTML=names.map(name=>{
+    const a=V1.find(f=>f.name===name), b=v2.find(f=>f.name===name);
+    let change='<span class="pill info">unchanged</span>', cls="";
+    if(!a){change='<span class="pill warn">added</span>';cls="changed";}
+    else if(!b){change='<span class="pill bad">removed</span>';cls="removed";}
+    else if(describe(a)!==describe(b)){change='<span class="pill warn">changed</span>';cls="changed";}
+    return `<tr class="${cls}"><td class="mono">${name}</td><td class="mono">${a?describe(a):"—"}</td>
+      <td class="mono">${b?describe(b):"—"}</td><td>${change}</td></tr>`;
+  }).join("");
+  const verdict=$("verdict");
+  verdict.className="verdict "+(report.compatible?"ok":"bad");
+  verdict.innerHTML=`<b>${report.compatible?"COMPATIBLE":"BREAKING"}</b> under ${mode} `+
+    `(backward=${report.backwardOk?"ok":"breaking"}, forward=${report.forwardOk?"ok":"breaking"})`+
+    (report.issues.length?report.issues.map(i=>
+      `<div class="mono" style="font-size:12px">[${i.direction}] ${i.rule} on '${i.field}': ${i.detail}</div>`).join("")
+      :`<div style="font-size:12px;color:#52525b">No resolution failures in the enforced direction. The registry would accept this version.</div>`);
+  // Lineage
+  const impacts=downstreamImpact("orders",$("changed-field").value);
+  $("k-impact").textContent=impacts.length;
+  const hit=new Set(impacts.map(i=>i.dataset));
+  $("graph").innerHTML=
+    EDGES.map(([up,down])=>{ const [x1,y1]=NODES[up],[x2,y2]=NODES[down];
+      const active=hit.has(down)&&(up==="orders"||hit.has(up));
+      return `<line x1="${x1+58}" y1="${y1}" x2="${x2-58}" y2="${y2}"
+        stroke="${active?"#b45309":"#d4d4d8"}" stroke-width="${active?2:1}"/>`; }).join("")+
+    Object.entries(NODES).map(([name,[x,y]])=>{
+      const isSource=name==="orders", isHit=hit.has(name);
+      return `<g><rect x="${x-58}" y="${y-18}" width="116" height="36" rx="8"
+        fill="${isSource?"#fffbeb":"#fff"}" stroke="${isSource||isHit?"#b45309":"#d4d4d8"}"/>
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11"
+        fill="#18181b" font-family="IBM Plex Mono,monospace">${name}</text></g>`; }).join("");
+  $("impact-list").innerHTML=impacts.length?impacts.map(i=>
+    `<div>depth ${i.depth} · <span class="mono">${i.dataset}</span> · affected: `+
+    `<span class="mono">${[...i.fields].join(", ")}</span> · via ${i.path.join(" → ")}</div>`).join("")
+    :"<div>No downstream dataset consumes this field.</div>";
+  renderQuality();
+}
+function statusFor(value,warnAt,failAt){ return value>failAt?"FAIL":value>warnAt?"WARN":"PASS"; }
+function renderQuality(){
+  const fresh=+$("fresh").value, vol=+$("vol").value,
+        nullRate=+$("nullrate").value, shift=+$("shift").value/100;
+  $("fresh-v").textContent=fresh+"h"; $("vol-v").textContent=vol+"%";
+  $("null-v").textContent=nullRate+"%"; $("shift-v").textContent=shift.toFixed(2);
+  const rows=[
+    ["freshness",fresh+"h","age <= 24h",statusFor(fresh,24,48)],
+    ["volume",vol+"% change","within 50% of baseline",statusFor(vol,25,50)],
+    ["null_rate[amount]",(nullRate/100).toFixed(2),"<= 0.05",statusFor(nullRate,2.5,5)],
+    ["distribution[amount]",shift.toFixed(2)+" std","mean shift <= 0.5 std",statusFor(shift,0.25,0.5)],
+  ];
+  $("checks").innerHTML=rows.map(([name,obs,thr,st])=>
+    `<tr><td class="mono">${name}</td><td class="mono">${obs}</td><td>${thr}</td>
+     <td><span class="pill ${st==="PASS"?"ok":st==="WARN"?"warn":"bad"}">${st}</span></td></tr>`).join("");
+  const fails=rows.filter(r=>r[3]==="FAIL").length, warns=rows.filter(r=>r[3]==="WARN").length;
+  const gate=$("gate-verdict");
+  gate.textContent=`quality gate: ${fails?"FAIL":"PASS"} (${fails} failures, ${warns} warnings)`;
+  gate.className="pill "+(fails?"bad":warns?"warn":"ok");
+}
+for(const id of ["mode","changed-field","fresh","vol","nullrate","shift"])
+  $(id).addEventListener("input",render);
+render();
+</script>
+</body></html>
