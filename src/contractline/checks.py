@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 from .schema import Field, Schema
@@ -84,7 +84,7 @@ def parse_timestamp(value: object) -> float | None:
         except ValueError:
             return None
         if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
+            parsed = parsed.replace(tzinfo=UTC)
         return parsed.timestamp()
     return None
 
@@ -160,7 +160,6 @@ class QualityGate:
         baseline_rows: list[dict] | None = None,
         now: float | None = None,
     ) -> GateReport:
-        t = self.thresholds
         report = GateReport()
         report.results.append(self._volume(rows, baseline_rows))
         if self.timestamp_field:
@@ -207,7 +206,7 @@ class QualityGate:
                 f"age <= {t.freshness_sla_hours}h",
                 f"field {self.timestamp_field!r} missing or unparseable",
             )
-        moment = now if now is not None else datetime.now(timezone.utc).timestamp()
+        moment = now if now is not None else datetime.now(UTC).timestamp()
         age_hours = max(0.0, (moment - max(stamps)) / 3600.0)
         status = (
             Status.PASS if age_hours <= t.freshness_sla_hours
